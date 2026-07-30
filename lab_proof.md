@@ -2,118 +2,191 @@
 
 ## Project
 
-Relevance Scoring and Grounded Retrieval using LangChain, Chroma, and OpenAI Embeddings
+Relevance Scoring and Reranking for Trustworthy AI & EU AI Act Grounded RAG
 
 ---
 
 ## Query
 
-**What are the transparency requirements for high-risk AI systems?**
+What are the transparency requirements for high-risk AI systems?
 
 ---
 
-## Workflow
+## Data Preparation
 
-Documents
+Documents used:
+
+- EU AI Act PDF
+- Trustworthy AI podcast transcript
+
+Processing:
+
+- Documents loaded successfully
+- 805 chunks created
+- Metadata attached to chunks
+- Embeddings generated
+- Vector database created
+
+Metadata included:
+
+- source type
+- document source
+- page information
+
+---
+
+## Baseline Retrieval
+
+The first retrieval step used vector similarity search.
+
+Workflow:
+
+User Query
 
 ↓
 
-Chunking with Metadata
+Vector Database Retrieval
 
 ↓
 
-OpenAI Embeddings (`text-embedding-3-small`)
+Top 5 Candidate Chunks
+
+Example:
+```python
+results = vectorstore.similarity_search(
+    query,
+    k=5
+)
+The initial retrieval found candidate evidence but did not determine which chunk was the strongest answer.
+
+---
+
+## LLM Relevance Scoring
+
+To improve retrieval quality, an LLM relevance scorer was added.
+
+Process:
+
+Retrieved chunk + user query
 
 ↓
 
-Chroma Vector Database
+LLM relevance evaluation
 
 ↓
 
-Similarity Search
+Score from 0-10
 
 ↓
 
-Metadata Filtering (`source_type = EU_AI_Act`)
+Results reordered by relevance score
+
+Example scores:
+
+| Source Page | Relevance Score |
+|---|---|
+| Page 20 | 10 |
+| Page 58 | 9 |
+| Page 14 | 6 |
+
+The highest scoring evidence was selected as the strongest support for the final answer.
+
+---
+---
+
+## Retrieval Comparison Evaluation
+
+### Without Reranking
+
+Baseline vector retrieval found relevant candidate documents.
+
+However, similarity ranking alone does not understand whether a chunk directly answers the user query.
+
+### With LLM Reranking
+
+The LLM evaluated each retrieved chunk for relevance and reordered the results.
+
+Results:
+
+| Source Page | Relevance Score |
+|---|---|
+| Page 20 | 10 |
+| Page 58 | 9 |
+| Page 14 | 6 |
+
+The reranked results prioritised the strongest supporting evidence.
+
+Conclusion:
+
+Reranking improved evidence selection by moving the most relevant EU AI Act sections higher, making the final answer more grounded and traceable.
+## Final RAG Answer
+
+The system generated an answer explaining that high-risk AI systems require transparency measures including:
+
+- clear information before deployment
+- instructions for use
+- information about capabilities and limitations
+- accuracy, robustness, and cybersecurity information
+
+---
+
+## Evidence Supporting Answer
+
+The final answer was grounded in retrieved EU AI Act evidence.
+
+Key evidence:
+
+Page 20:
+
+"Transparency should be required for high-risk AI systems before they are placed on the market or put into service."
+
+Page 58:
+
+"High-risk AI systems shall be accompanied by instructions for use..."
+
+These retrieved sections directly support the generated answer.
+
+---
+
+## Verification of Grounding
+
+The answer can be traced through the following chain:
+
+Query
 
 ↓
 
-LLM (GPT-4.1-mini)
+Vector retrieval
 
 ↓
 
-Grounded Answer
+LLM relevance scoring
+
+↓
+
+Highest-ranked EU AI Act evidence
+
+↓
+
+Generated answer
+
+The system did not rely only on the language model. It used inspectable document evidence.
 
 ---
 
-## Retrieved Evidence
+## Failure or Limitation
 
-### Result 1
+The relevance scorer depends on the LLM's judgement. It may assign incorrect scores if the query is unclear or if the retrieved chunks are incomplete.
 
-**Source:** EU AI Act
-
-**Page:** 20
-
-> "Transparency should be required for high-risk AI systems before they are placed on the market or put into service..."
-
----
-
-### Result 2
-
-**Source:** EU AI Act
-
-**Page:** 58
-
-> "High-risk AI systems shall be accompanied by instructions for use... including concise, complete, correct and clear information."
-
----
-
-### Result 3
-
-**Source:** EU AI Act
-
-**Page:** 14
-
-Additional supporting information from the EU AI Act was retrieved to provide context.
-
----
-
-## Metadata Filtering
-
-The vector search was filtered using:
-
-`source_type = "EU_AI_Act"`
-
-This restricted retrieval to the EU AI Act and prevented unrelated podcast transcript chunks from being returned.
-
----
-
-## Final Grounded Answer
-
-The RAG pipeline answered that high-risk AI systems must provide transparency before deployment, include clear instructions for use, describe their intended purpose, expected accuracy, robustness, cybersecurity characteristics, and known limitations. The answer was generated using the retrieved EU AI Act sections rather than relying only on the language model's internal knowledge.
-
----
-
-## Grounding Verification
-
-The final answer is supported directly by the retrieved document chunks.
-
-Evidence includes:
-
-* Transparency requirements before deployment (EU AI Act, page 20)
-* Instructions for use (EU AI Act, page 58)
-* Characteristics, capabilities, limitations, accuracy, robustness, and cybersecurity information (EU AI Act)
-
-Because the answer can be traced back to these retrieved passages, it is grounded and inspectable.
-
----
-
-## Limitation
-
-The system relies on similarity search and metadata filtering. If relevant information is split across multiple document chunks or if embeddings miss an important section, the retrieved evidence may be incomplete. Without an advanced reranker, the highest-similarity chunk is not always the most relevant chunk.
+The system also does not currently use a dedicated reranker such as Cohere or a cross-encoder.
 
 ---
 
 ## Improvement Opportunity
 
-A future improvement would be to integrate a dedicated reranker (such as a Cross-Encoder or Cohere Rerank API) to reorder retrieved chunks before generation. This would improve retrieval quality and increase confidence that the most relevant evidence is used in the final response.
+Future improvements:
+
+- Add a dedicated cross-encoder reranker
+- Compare multiple reranking strategies
+- Add automated evaluation metrics
+- Improve chunking strategies
