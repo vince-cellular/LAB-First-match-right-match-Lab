@@ -11,8 +11,47 @@ Relevance Scoring and Reranking for Trustworthy AI & EU AI Act Grounded RAG
 What are the transparency requirements for high-risk AI systems?
 
 ---
+# First Match ≠ Right Match Lab Proof
+
+## Project
+
+Relevance Scoring and Reranking for Trustworthy AI & EU AI Act Grounded RAG
+
+---
+
+## Query
+
+What are the transparency requirements for high-risk AI systems?
+
+---
 
 ## Data Preparation
+
+Source materials:
+
+- Lecturer-provided Trustworthy AI podcast audio
+- EU AI Act PDF
+
+Audio transcription:
+
+The Trustworthy AI podcast audio was converted into text using Whisper speech-to-text.
+
+Workflow:
+
+Audio file
+
+↓
+
+Whisper transcription
+
+↓
+
+trustworthy_ai_transcript.txt
+
+↓
+
+RAG document loading
+
 
 Documents used:
 
@@ -21,11 +60,12 @@ Documents used:
 
 Processing:
 
-- Documents loaded successfully
-- 805 chunks created
-- Metadata attached to chunks
-- Embeddings generated
-- Vector database created
+- Audio was transcribed using Whisper.
+- Documents loaded successfully.
+- 805 chunks created.
+- Metadata attached to chunks.
+- Embeddings generated.
+- Vector database created.
 
 Metadata included:
 
