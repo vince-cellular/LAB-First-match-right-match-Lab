@@ -1,0 +1,5 @@
+Trustworthy AI focuses on creating artificial intelligence systems that are ethical, safe, reliable, transparent, and accountable.
+
+Important principles of trustworthy AI include human oversight, technical robustness, privacy protection, fairness, and explainability.
+
+Organizations developing AI systems should ensure that people understand how AI decisions are made and that risks are managed throughout the system lifecycle.
