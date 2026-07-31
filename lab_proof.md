@@ -11,34 +11,22 @@ Relevance Scoring and Reranking for Trustworthy AI & EU AI Act Grounded RAG
 What are the transparency requirements for high-risk AI systems?
 
 ---
-# First Match ≠ Right Match Lab Proof
 
-## Project
+# Data Preparation
 
-Relevance Scoring and Reranking for Trustworthy AI & EU AI Act Grounded RAG
+## Source Materials
 
----
-
-## Query
-
-What are the transparency requirements for high-risk AI systems?
-
----
-
-## Data Preparation
-
-Source materials:
-
-- Lecturer-provided Trustworthy AI podcast audio
 - EU AI Act PDF
+- Lecturer-provided Trustworthy AI podcast audio
 
-Audio transcription:
+## Audio Transcription
 
 The Trustworthy AI podcast audio was converted into text using Whisper speech-to-text.
 
 Workflow:
 
-Audio file
+```
+The_Blueprint_For_Trustworthy_AI.m4a
 
 ↓
 
@@ -46,26 +34,33 @@ Whisper transcription
 
 ↓
 
-trustworthy_ai_transcript.txt
+trustworthy_ai_transcript_whisper.txt
 
 ↓
 
 RAG document loading
+```
 
+Verification:
 
-Documents used:
+Whisper transcript successfully loaded as:
 
-- EU AI Act PDF
-- Trustworthy AI podcast transcript
+```
+documents/trustworthy_ai_transcript_whisper.txt
+```
 
-Processing:
+The transcript was included in the chunking and embedding pipeline.
 
-- Audio was transcribed using Whisper.
-- Documents loaded successfully.
-- 805 chunks created.
-- Metadata attached to chunks.
-- Embeddings generated.
-- Vector database created.
+## Processing
+
+Completed steps:
+
+- Audio transcribed using Whisper
+- Documents loaded successfully
+- 825 chunks created
+- Metadata attached
+- Embeddings generated
+- Vector database created
 
 Metadata included:
 
@@ -75,12 +70,13 @@ Metadata included:
 
 ---
 
-## Baseline Retrieval
+# Baseline Retrieval
 
 The first retrieval step used vector similarity search.
 
 Workflow:
 
+```
 User Query
 
 ↓
@@ -89,77 +85,111 @@ Vector Database Retrieval
 
 ↓
 
-Top 5 Candidate Chunks
+Top Candidate Chunks
+```
 
 Example:
+
 ```python
 results = vectorstore.similarity_search(
     query,
     k=5
 )
+```
+
 The initial retrieval found candidate evidence but did not determine which chunk was the strongest answer.
+
+Example retrieved candidates:
+
+| Source | Page |
+|---|---|
+| eu_ai_act.pdf | 20 |
+| eu_ai_act.pdf | 58 |
+| eu_ai_act.pdf | 14 |
 
 ---
 
-## LLM Relevance Scoring
+# LLM Relevance Scoring
 
 To improve retrieval quality, an LLM relevance scorer was added.
 
 Process:
 
-Retrieved chunk + user query
+```
+Retrieved chunk + User Query
 
 ↓
 
-LLM relevance evaluation
+GPT-4.1-mini relevance evaluation
 
 ↓
 
-Score from 0-10
+Score from 1-10
 
 ↓
 
 Results reordered by relevance score
+```
 
-Example scores:
+The final LLM reranked results were:
 
 | Source Page | Relevance Score |
 |---|---|
 | Page 20 | 10 |
 | Page 58 | 9 |
-| Page 14 | 6 |
+| Page 32 | 7 |
 
 The highest scoring evidence was selected as the strongest support for the final answer.
 
 ---
----
 
-## Retrieval Comparison Evaluation
+# Retrieval Comparison Evaluation
 
-### Without Reranking
+## Without Reranking
 
 Baseline vector retrieval found relevant candidate documents.
 
-However, similarity ranking alone does not understand whether a chunk directly answers the user query.
+However, similarity ranking alone does not fully understand whether a chunk directly answers the user query.
 
-### With LLM Reranking
+## With LLM Reranking
 
 The LLM evaluated each retrieved chunk for relevance and reordered the results.
 
-Results:
+Final reranked evidence:
 
-| Source Page | Relevance Score |
-|---|---|
-| Page 20 | 10 |
-| Page 58 | 9 |
-| Page 14 | 6 |
+```
+===== LLM RERANKED RESULTS =====
+
+RESULT 1
+
+Relevance score: 10
+Source: documents/eu_ai_act.pdf
+Page: 20
+
+
+RESULT 2
+
+Relevance score: 9
+Source: documents/eu_ai_act.pdf
+Page: 58
+
+
+RESULT 3
+
+Relevance score: 7
+Source: documents/eu_ai_act.pdf
+Page: 32
+```
 
 The reranked results prioritised the strongest supporting evidence.
 
 Conclusion:
 
 Reranking improved evidence selection by moving the most relevant EU AI Act sections higher, making the final answer more grounded and traceable.
-## Final RAG Answer
+
+---
+
+# Final RAG Answer
 
 The system generated an answer explaining that high-risk AI systems require transparency measures including:
 
@@ -170,28 +200,33 @@ The system generated an answer explaining that high-risk AI systems require tran
 
 ---
 
-## Evidence Supporting Answer
+# Evidence Supporting Answer
 
 The final answer was grounded in retrieved EU AI Act evidence.
 
-Key evidence:
+## Page 20
 
-Page 20:
+Evidence:
 
-"Transparency should be required for high-risk AI systems before they are placed on the market or put into service."
+> "Transparency should be required for high-risk AI systems before they are placed on the market or put into service."
 
-Page 58:
+This supports the requirement that transparency measures apply before deployment.
 
-"High-risk AI systems shall be accompanied by instructions for use..."
+## Page 58
 
-These retrieved sections directly support the generated answer.
+Evidence:
+
+> "High-risk AI systems shall be accompanied by instructions for use..."
+
+This supports the requirement for clear information and instructions for deployers.
 
 ---
 
-## Verification of Grounding
+# Verification of Grounding
 
 The answer can be traced through the following chain:
 
+```
 Query
 
 ↓
@@ -209,20 +244,21 @@ Highest-ranked EU AI Act evidence
 ↓
 
 Generated answer
+```
 
-The system did not rely only on the language model. It used inspectable document evidence.
+The system did not rely only on the language model. It used inspectable document evidence from the EU AI Act.
 
 ---
 
-## Failure or Limitation
+# Failure or Limitation
 
-The relevance scorer depends on the LLM's judgement. It may assign incorrect scores if the query is unclear or if the retrieved chunks are incomplete.
+The relevance scorer depends on the LLM's judgement. It may assign incorrect scores if the query is unclear or if retrieved chunks are incomplete.
 
 The system also does not currently use a dedicated reranker such as Cohere or a cross-encoder.
 
 ---
 
-## Improvement Opportunity
+# Improvement Opportunity
 
 Future improvements:
 
@@ -230,3 +266,4 @@ Future improvements:
 - Compare multiple reranking strategies
 - Add automated evaluation metrics
 - Improve chunking strategies
+- Evaluate retrieval quality with larger test sets
